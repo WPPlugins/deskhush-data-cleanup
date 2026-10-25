@@ -1,0 +1,13 @@
+{
+  "name": "jasonmadden/deskhush-data-cleanup",
+  "description": "WordPress plugin deskhush-data-cleanup",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "require": {
+    "php": ">=8.0",
+    "freemius/wordpress-sdk": "^2.10"
+  },
+  "config": {
+    "vendor-dir": "vendor"
+  }
+}

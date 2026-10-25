@@ -1,0 +1,135 @@
+/* Shared Data Cleanup settings screens */
+
+.dhdc-admin {
+	max-width: 960px;
+}
+
+.dhdc-admin .dhdc-lead {
+	margin: 0 0 16px;
+	color: #1d2327;
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.dhdc-admin .dhdc-card {
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	padding: 16px 20px;
+	margin: 0 0 16px;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+.dhdc-admin .dhdc-card > :first-child {
+	margin-top: 0;
+}
+
+.dhdc-admin .dhdc-card > :last-child {
+	margin-bottom: 0;
+}
+
+.dhdc-admin .dhdc-card h2 {
+	margin: 0 0 8px;
+	padding: 0;
+	font-size: 1.1em;
+}
+
+.dhdc-admin .dhdc-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 12px;
+	margin: 0 0 12px;
+}
+
+.dhdc-admin .dhdc-status {
+	min-height: 1.4em;
+	margin: 0;
+	font-size: 12px;
+	color: #646970;
+	line-height: 1.5;
+}
+
+.dhdc-admin .dhdc-status.is-scanning,
+.dhdc-admin .dhdc-status.is-busy {
+	color: #2271b1;
+}
+
+.dhdc-admin .dhdc-status.is-done {
+	color: #00a32a;
+}
+
+.dhdc-admin .dhdc-status.is-error {
+	color: #d63638;
+}
+
+.dhdc-admin .form-table th {
+	width: 240px;
+	padding-left: 0;
+}
+
+.dhdc-admin #dhdc-results {
+	margin-top: 0;
+}
+
+.dhdc-admin #dhdc-results code {
+	font-size: 12px;
+}
+
+.dhdc-admin tr.dhdc-review-only {
+	opacity: 0.85;
+}
+
+.dhdc-type-pill {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 10px;
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.dhdc-type-table {
+	background: #e8f0fe;
+	color: #174ea6;
+}
+
+.dhdc-type-option {
+	background: #fef7e0;
+	color: #996800;
+}
+
+.dhdc-type-transient {
+	background: #f0f0f1;
+	color: #50575e;
+}
+
+.dhdc-type-cron {
+	background: #edfaef;
+	color: #006505;
+}
+
+.dhdc-risk-high {
+	color: #d63638;
+	font-weight: bold;
+}
+
+.dhdc-risk-medium {
+	color: #dba617;
+	font-weight: bold;
+}
+
+.dhdc-risk-low {
+	color: #00a32a;
+}
+
+.dhdc-conf-high {
+	color: #00a32a;
+}
+
+.dhdc-conf-medium {
+	color: #dba617;
+}
+
+.dhdc-conf-low {
+	color: #d63638;
+}

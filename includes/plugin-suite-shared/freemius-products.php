@@ -41,7 +41,7 @@ add_filter(
 			's404' => [
 				'slug'       => 'deskhush-404-companion',
 				'title'      => 'Deskhush 404 Companion',
-				'menu'       => 's404-settings',
+				'menu'       => 'deskhush-404-companion',
 				'id'         => 40756,
 				'public_key' => 'pk_444c44555daea2d6127519eae3ab9',
 			],

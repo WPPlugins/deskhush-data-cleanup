@@ -3,7 +3,7 @@
 /**
  * Plugin Name:       Deskhush Data Cleanup
  * Description:       Find leftover plugin options after uninstall. Review before delete — no scheduled auto-clean.
- * Version:           0.2.10
+ * Version:           0.2.11
  * Requires at least: 6.0
  * Requires PHP:      8.0
  * Author:            Jason Madden
@@ -11,7 +11,7 @@
  * Text Domain:       deskhush-data-cleanup
  */
 defined( 'ABSPATH' ) || exit;
-define( 'DHDC_VERSION', '0.2.10' );
+define( 'DHDC_VERSION', '0.2.11' );
 define( 'DHDC_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DHDC_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 require_once DHDC_PLUGIN_DIR . 'includes/class-dhdc-core-allowlist.php';
@@ -102,13 +102,8 @@ if ( !function_exists( 'dhdc_fs' ) ) {
 }
 function dhdc_activate() : void {
     dhdc_load_license();
-    if ( function_exists( 'plugin_suite_site_supported' ) && !plugin_suite_site_supported() ) {
-        require_once ABSPATH . 'wp-admin/includes/plugin.php';
-        deactivate_plugins( plugin_basename( __FILE__ ) );
-        wp_die( esc_html__( 'Deskhush Data Cleanup does not support WordPress Multisite in v1. Activate it on a single-site install.', 'deskhush-data-cleanup' ), esc_html__( 'Plugin Activation Error', 'deskhush-data-cleanup' ), [
-            'back_link' => true,
-        ] );
-    }
+    // Multisite is unsupported in v1 (ADR-09). Activation must still complete cleanly;
+    // dhdc_init() shows an admin notice and skips feature boot on Multisite.
     require_once DHDC_PLUGIN_DIR . 'includes/class-dhdc-activator.php';
     DHDC_Activator::activate();
 }

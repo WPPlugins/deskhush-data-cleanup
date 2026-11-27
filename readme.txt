@@ -1,10 +1,10 @@
-=== Deskhush Data Cleanup ===
+﻿=== Deskhush Data Cleanup ===
 Contributors: jasonmad, freemius
 Tags: cleanup, orphaned, options, database, uninstall
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.2.10
+Stable tag: 0.2.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -46,7 +46,7 @@ No. Everything shipped in this package works. Pro scan types and export live in 
 
 = Does this support WordPress Multisite? =
 
-Not in v1. Use on single-site installs only.
+Not in v1. The plugin activates on Multisite without errors, then shows an admin notice and does not run scans or deletes. Use a single-site install for the supported experience.
 
 = Will it auto-delete data? =
 
@@ -56,7 +56,16 @@ No. v1 never schedules automatic deletion. Unknown-risk / unknown-origin tables 
 
 Treat deletes as irreversible. Export or back up the site before removing tables or large option sets. If an item is marked unknown, leave it until you are sure it belongs to a removed plugin.
 
+== Screenshots ==
+
+1. Orphaned Data Scanner — scan leftover options from inactive plugins
+2. Cleanup Action Log — recent delete and export actions
+3. Settings — safety policy and signature pack
+
 == Changelog ==
+
+= 0.2.11 =
+* Fixed: Activation completes cleanly on Multisite. Multisite remains unsupported in v1: an admin notice is shown and features do not run.
 
 = 0.2.10 =
 * Fixed: Risk and confidence labels are included only with Pro

@@ -1,10 +1,10 @@
-﻿=== Deskhush Data Cleanup ===
-Contributors: jasonmad, freemius
+=== Deskhush Data Cleanup ===
+Contributors: jasonmad
 Tags: cleanup, orphaned, options, database, uninstall
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.2.11
+Stable tag: 0.2.14
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -17,16 +17,22 @@ For site owners and ops teams reviewing leftover plugin data after uninstalls or
 **Free**
 
 * Scan WordPress options left by inactive or deleted plugins
+* Scan snapshot compare (new / same / gone vs last scan)
+* Filter and sort by autoload and size; download CSV
 * Review and delete selected options
 * Cleanup action log
 
 **Pro**
 
-* Table, transient, and cron event detection
+* Table, transient, cron, and orphaned post/user meta detection
 * Confidence and risk labels
 * Ignore rules / allowlist (option names or table prefixes never suggested)
 * Expanded signature pack for common plugins
+* Heavy-autoload playbook with export-before-delete for large autoloaded options
+* Duplicate-looking option keys queue (review only)
+* Post-removal scan recipe checklist
 * Export-before-delete JSON backup
+* Scheduled scan report email (summary only — never auto-deletes)
 
 Unknown-origin tables are review-only. Always review before delete.
 
@@ -58,11 +64,25 @@ Treat deletes as irreversible. Export or back up the site before removing tables
 
 == Screenshots ==
 
-1. Orphaned Data Scanner — scan leftover options from inactive plugins
+1. Orphaned Data Scanner — snapshot compare, autoload/size filters, CSV
 2. Cleanup Action Log — recent delete and export actions
 3. Settings — safety policy and signature pack
 
 == Changelog ==
+
+= 0.2.14 =
+* Improved: Scan snapshot compare (new / same / gone) on each run (Free)
+* Improved: Filter by autoload and sort by size (Free)
+* Pro: Heavy-autoload playbook with export-before-delete for large autoloaded options
+* Pro: Duplicate-looking option keys queue (review only)
+* Pro: Post-removal scan recipe checklist
+
+= 0.2.13 =
+* Improved: Filter scan results and download CSV (Free — no delete required)
+* Pro: Orphaned postmeta and usermeta scanner with risk labels and export-before-delete
+
+= 0.2.12 =
+* Pro: Weekly scan report email (count only — never auto-deletes)
 
 = 0.2.11 =
 * Fixed: Activation completes cleanly on Multisite. Multisite remains unsupported in v1: an admin notice is shown and features do not run.

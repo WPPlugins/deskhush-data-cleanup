@@ -39,8 +39,10 @@ class DHDC_Admin_Page {
     public function sanitize_settings( $input ) : array {
         $prev = get_option( 'dhdc_settings', [] );
         $out = [
-            'show_core_items' => !empty( $prev['show_core_items'] ),
-            'ignore_rules'    => ( is_array( $prev ) ? (string) ($prev['ignore_rules'] ?? '') : '' ),
+            'show_core_items'     => !empty( $prev['show_core_items'] ),
+            'ignore_rules'        => ( is_array( $prev ) ? (string) ($prev['ignore_rules'] ?? '') : '' ),
+            'scan_report_enabled' => !empty( $prev['scan_report_enabled'] ),
+            'scan_report_email'   => ( is_array( $prev ) ? (string) ($prev['scan_report_email'] ?? '') : '' ),
         ];
         return $out;
     }
@@ -101,23 +103,34 @@ class DHDC_Admin_Page {
             DHDC_VERSION,
             true
         );
+        $is_pro = false;
+        // translators: 1: count of new items, 2: count unchanged, 3: count removed since last scan.
+        $compare_summary = __( 'Compare: %1$d new, %2$d same, %3$d gone', 'deskhush-data-cleanup' );
         wp_localize_script( 'dhdc-admin', 'dhdc', [
             'ajaxUrl' => admin_url( 'admin-ajax.php' ),
             'nonce'   => wp_create_nonce( 'dhdc_nonce' ),
+            'isPro'   => $is_pro,
             'i18n'    => [
-                'scanning'         => __( 'Scanning…', 'deskhush-data-cleanup' ),
-                'scanError'        => __( 'Scan failed. Try again.', 'deskhush-data-cleanup' ),
-                'noItems'          => __( 'No orphaned data found.', 'deskhush-data-cleanup' ),
-                'confirmDelete'    => __( 'Delete the selected items permanently? This cannot be undone. Nothing is deleted on a schedule — only what you confirm now.', 'deskhush-data-cleanup' ),
-                'confirmHighRisk'  => __( 'Your selection includes high-risk items. Type DELETE in the next prompt to confirm.', 'deskhush-data-cleanup' ),
-                'confirmHighTyped' => __( 'Type DELETE to permanently remove high-risk items:', 'deskhush-data-cleanup' ),
-                'deleting'         => __( 'Deleting…', 'deskhush-data-cleanup' ),
-                'deleted'          => __( 'Deleted', 'deskhush-data-cleanup' ),
-                'deleteError'      => __( 'Could not delete. Try again.', 'deskhush-data-cleanup' ),
-                'exporting'        => __( 'Exporting…', 'deskhush-data-cleanup' ),
-                'exported'         => __( 'Backup downloaded.', 'deskhush-data-cleanup' ),
-                'exportError'      => __( 'Export failed. Try again.', 'deskhush-data-cleanup' ),
-                'reviewOnly'       => __( 'Review only', 'deskhush-data-cleanup' ),
+                'scanning'           => __( 'Scanning…', 'deskhush-data-cleanup' ),
+                'scanError'          => __( 'Scan failed. Try again.', 'deskhush-data-cleanup' ),
+                'noItems'            => __( 'No orphaned data found.', 'deskhush-data-cleanup' ),
+                'confirmDelete'      => __( 'Delete the selected items permanently? This cannot be undone. Nothing is deleted on a schedule — only what you confirm now.', 'deskhush-data-cleanup' ),
+                'confirmHighRisk'    => __( 'Your selection includes high-risk items. Type DELETE in the next prompt to confirm.', 'deskhush-data-cleanup' ),
+                'confirmHighTyped'   => __( 'Type DELETE to permanently remove high-risk items:', 'deskhush-data-cleanup' ),
+                'deleting'           => __( 'Deleting…', 'deskhush-data-cleanup' ),
+                'deleted'            => __( 'Deleted', 'deskhush-data-cleanup' ),
+                'deleteError'        => __( 'Could not delete. Try again.', 'deskhush-data-cleanup' ),
+                'exporting'          => __( 'Exporting…', 'deskhush-data-cleanup' ),
+                'exported'           => __( 'Backup downloaded.', 'deskhush-data-cleanup' ),
+                'exportError'        => __( 'Export failed. Try again.', 'deskhush-data-cleanup' ),
+                'reviewOnly'         => __( 'Review only', 'deskhush-data-cleanup' ),
+                'filterNoMatch'      => __( 'No rows match the filter.', 'deskhush-data-cleanup' ),
+                'csvNeedScan'        => __( 'Run a scan before downloading CSV.', 'deskhush-data-cleanup' ),
+                'compareSummary'     => $compare_summary,
+                'baselineSaved'      => __( 'Baseline saved. Run scan again to compare.', 'deskhush-data-cleanup' ),
+                'exportBeforeDelete' => __( 'Export a JSON backup of heavy autoload options before deleting them.', 'deskhush-data-cleanup' ),
+                'playbookEmpty'      => __( 'No heavy autoload options in this scan.', 'deskhush-data-cleanup' ),
+                'playbookReady'      => __( 'Heavy autoload options selected. Export before delete.', 'deskhush-data-cleanup' ),
             ],
         ] );
     }
@@ -129,14 +142,10 @@ class DHDC_Admin_Page {
         esc_html_e( 'Orphaned Data Scanner', 'deskhush-data-cleanup' );
         ?></h1>
 			<p class="dhdc-lead">
-				<?php 
-        ?>
-					<?php 
+						<?php 
         esc_html_e( 'Scan for leftover options from inactive or deleted plugins.', 'deskhush-data-cleanup' );
         ?>
-				<?php 
-        ?>
-			</p>
+				</p>
 
 			<div class="notice notice-info inline">
 				<p><?php 
@@ -149,10 +158,50 @@ class DHDC_Admin_Page {
 					<button type="button" class="button button-primary" id="dhdc-run-scan"><?php 
         esc_html_e( 'Run scan', 'deskhush-data-cleanup' );
         ?></button>
-					<?php 
-        ?>
-					<button type="button" class="button button-link-delete" id="dhdc-delete-selected" disabled><?php 
+							<button type="button" class="button button-link-delete" id="dhdc-delete-selected" disabled><?php 
         esc_html_e( 'Delete selected', 'deskhush-data-cleanup' );
+        ?></button>
+					<span class="dhdc-toolbar-spacer"></span>
+					<label class="screen-reader-text" for="dhdc-filter-results"><?php 
+        esc_html_e( 'Filter results', 'deskhush-data-cleanup' );
+        ?></label>
+					<input type="search" id="dhdc-filter-results" class="dhdc-filter-input" placeholder="<?php 
+        esc_attr_e( 'Filter results…', 'deskhush-data-cleanup' );
+        ?>" disabled autocomplete="off">
+					<label for="dhdc-filter-autoload">
+						<span class="screen-reader-text"><?php 
+        esc_html_e( 'Autoload', 'deskhush-data-cleanup' );
+        ?></span>
+						<select id="dhdc-filter-autoload" disabled>
+							<option value=""><?php 
+        esc_html_e( 'All autoload', 'deskhush-data-cleanup' );
+        ?></option>
+							<option value="yes"><?php 
+        esc_html_e( 'Autoload yes', 'deskhush-data-cleanup' );
+        ?></option>
+							<option value="no"><?php 
+        esc_html_e( 'Autoload no', 'deskhush-data-cleanup' );
+        ?></option>
+						</select>
+					</label>
+					<label for="dhdc-sort-size">
+						<span class="screen-reader-text"><?php 
+        esc_html_e( 'Sort by size', 'deskhush-data-cleanup' );
+        ?></span>
+						<select id="dhdc-sort-size" disabled>
+							<option value=""><?php 
+        esc_html_e( 'Size: default', 'deskhush-data-cleanup' );
+        ?></option>
+							<option value="desc"><?php 
+        esc_html_e( 'Size: largest', 'deskhush-data-cleanup' );
+        ?></option>
+							<option value="asc"><?php 
+        esc_html_e( 'Size: smallest', 'deskhush-data-cleanup' );
+        ?></option>
+						</select>
+					</label>
+					<button type="button" class="button" id="dhdc-download-csv" disabled><?php 
+        esc_html_e( 'Download CSV', 'deskhush-data-cleanup' );
         ?></button>
 					<p class="dhdc-status" id="dhdc-status" aria-live="polite"></p>
 				</div>
@@ -170,10 +219,14 @@ class DHDC_Admin_Page {
 							<th scope="col"><?php 
         esc_html_e( 'Source Plugin', 'deskhush-data-cleanup' );
         ?></th>
-							<?php 
-        ?>
+											<th scope="col"><?php 
+        esc_html_e( 'Autoload', 'deskhush-data-cleanup' );
+        ?></th>
 							<th scope="col"><?php 
         esc_html_e( 'Size', 'deskhush-data-cleanup' );
+        ?></th>
+							<th scope="col"><?php 
+        esc_html_e( 'Compare', 'deskhush-data-cleanup' );
         ?></th>
 							<th scope="col"><?php 
         esc_html_e( 'Details', 'deskhush-data-cleanup' );
@@ -223,7 +276,7 @@ class DHDC_Admin_Page {
             ?>
 					<p>
 						<?php 
-            esc_html_e( 'Pro adds table, transient, and cron detection, risk scoring, ignore/allowlist rules, and export-before-delete. Free still finds and removes orphaned options.', 'deskhush-data-cleanup' );
+            esc_html_e( 'Pro adds table, transient, cron, and orphaned meta detection, risk scoring, ignore/allowlist rules, heavy-autoload playbook with export-before-delete, duplicate-key queue, post-removal recipe, and scheduled scan report email. Free still finds and removes orphaned options, with snapshot compare, autoload/size filters, and CSV download.', 'deskhush-data-cleanup' );
             ?>
 						<a href="<?php 
             echo esc_url( dhdc_fs()->get_upgrade_url() );
@@ -235,15 +288,13 @@ class DHDC_Admin_Page {
         } else {
             ?>
 					<p><?php 
-            esc_html_e( 'Pro features are active: full scan types, risk labels, ignore rules, and JSON backup before delete.', 'deskhush-data-cleanup' );
+            esc_html_e( 'Pro features are active: full scan types (including orphaned meta), risk labels, ignore rules, and JSON backup before delete.', 'deskhush-data-cleanup' );
             ?></p>
 				<?php 
         }
         ?>
 			</div>
 
-			<?php 
-        ?>
 		</div>
 		<?php 
     }
@@ -334,7 +385,14 @@ class DHDC_Admin_Page {
         foreach ( $this->scanners as $scanner ) {
             $all = array_merge( $all, $scanner->scan() );
         }
-        wp_send_json_success( $all );
+        $compared = DHDC_Scan_Snapshot::compare_and_save( $all );
+        $rows = $compared['rows'];
+        $dupes = [];
+        wp_send_json_success( [
+            'items'   => $rows,
+            'summary' => $compared['summary'],
+            'dupes'   => $dupes,
+        ] );
     }
 
     /**

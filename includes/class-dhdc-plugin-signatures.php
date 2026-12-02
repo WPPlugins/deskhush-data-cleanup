@@ -121,6 +121,23 @@ class DHDC_Plugin_Signatures {
 		return [];
 	}
 
+	/**
+	 * Meta keys use the same prefix heuristics as options.
+	 */
+	public function identify_meta( string $meta_key ): array {
+		foreach ( $this->signatures as $plugin => $sig ) {
+			foreach ( $sig['options'] as $pattern ) {
+				$patterns = [ $pattern, '_' . ltrim( $pattern, '_' ) ];
+				foreach ( $patterns as $p ) {
+					if ( '' !== $p && str_starts_with( $meta_key, $p ) ) {
+						return [ 'plugin' => $plugin, 'confidence' => 'high' ];
+					}
+				}
+			}
+		}
+		return [];
+	}
+
 	public function identify_cron_hook( string $hook ): array {
 		foreach ( $this->signatures as $plugin => $sig ) {
 			foreach ( array_merge( $sig['tables'], $sig['options'] ) as $pattern ) {

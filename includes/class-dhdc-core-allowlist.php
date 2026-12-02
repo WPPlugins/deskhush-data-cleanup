@@ -67,4 +67,62 @@ class DHDC_Core_Allowlist {
 
 		return false;
 	}
+
+	/**
+	 * WordPress core post/user meta keys — never suggest for cleanup.
+	 */
+	public static function is_core_meta_key( string $meta_key ): bool {
+		if ( '' === $meta_key ) {
+			return true;
+		}
+
+		$core_exact = [
+			'_edit_lock',
+			'_edit_last',
+			'_thumbnail_id',
+			'_wp_page_template',
+			'_wp_attached_file',
+			'_wp_attachment_metadata',
+			'_wp_attachment_backup_sizes',
+			'_pingme',
+			'_encloseme',
+			'_menu_item_type',
+			'_menu_item_menu_item_parent',
+			'_menu_item_object_id',
+			'_menu_item_object',
+			'_menu_item_target',
+			'_menu_item_classes',
+			'_menu_item_xfn',
+			'_menu_item_url',
+			'_wp_old_slug',
+			'session_tokens',
+			'locale',
+			'first_name',
+			'last_name',
+			'nickname',
+			'description',
+			'rich_editing',
+			'syntax_highlighting',
+			'comment_shortcuts',
+			'admin_color',
+			'use_ssl',
+			'show_admin_bar_front',
+			'capabilities',
+			'user_level',
+			'dismissed_wp_pointers',
+		];
+
+		if ( in_array( $meta_key, $core_exact, true ) ) {
+			return true;
+		}
+
+		$core_prefixes = [ '_wp_', '_elementor_css' ];
+		foreach ( $core_prefixes as $prefix ) {
+			if ( str_starts_with( $meta_key, $prefix ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
 }

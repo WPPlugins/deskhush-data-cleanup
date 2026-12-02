@@ -3,7 +3,7 @@
 /**
  * Plugin Name:       Deskhush Data Cleanup
  * Description:       Find leftover plugin options after uninstall. Review before delete — no scheduled auto-clean.
- * Version:           0.2.11
+ * Version:           0.2.14
  * Requires at least: 6.0
  * Requires PHP:      8.0
  * Author:            Jason Madden
@@ -11,12 +11,13 @@
  * Text Domain:       deskhush-data-cleanup
  */
 defined( 'ABSPATH' ) || exit;
-define( 'DHDC_VERSION', '0.2.11' );
+define( 'DHDC_VERSION', '0.2.14' );
 define( 'DHDC_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DHDC_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 require_once DHDC_PLUGIN_DIR . 'includes/class-dhdc-core-allowlist.php';
 require_once DHDC_PLUGIN_DIR . 'includes/class-dhdc-plugin-signatures.php';
 require_once DHDC_PLUGIN_DIR . 'includes/class-dhdc-option-scanner.php';
+require_once DHDC_PLUGIN_DIR . 'includes/class-dhdc-scan-snapshot.php';
 require_once DHDC_PLUGIN_DIR . 'includes/class-dhdc-cleanup-log.php';
 require_once DHDC_PLUGIN_DIR . 'includes/class-dhdc-admin-page.php';
 require_once DHDC_PLUGIN_DIR . 'includes/class-dhdc-uninstaller.php';
